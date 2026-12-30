@@ -94,6 +94,14 @@ body {
   color: transparent;
 }
 
+/* ── Theme toggle ──────────────────────────────────────────────────────── */
+/* CSS-driven sun/moon swap so JS never touches SVG nodes (style guide §4.4).
+   Mirrored verbatim from kernel/ui/static/app.css. */
+.theme-toggle .icon-sun { display: block; }
+.theme-toggle .icon-moon { display: none; }
+[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
 /* Thin subtle scrollbars. */
 * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 *::-webkit-scrollbar { width: 8px; height: 8px; }

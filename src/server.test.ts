@@ -82,6 +82,13 @@ test("healthz, SSR page, JSON API and BASE_PATH prefixing", async () => {
     const cssBody = await css.text();
     assert.match(cssBody, /--accent: #d97757/, "Horizon Sun tokens are served");
 
+    // Theme toggle icons are swapped by CSS only (style guide §4.4). Without
+    // these rules both SVGs paint side by side inside the 36px button.
+    assert.match(cssBody, /^\.theme-toggle \.icon-sun \{ display: block; \}$/m);
+    assert.match(cssBody, /^\.theme-toggle \.icon-moon \{ display: none; \}$/m);
+    assert.match(cssBody, /^\[data-theme="light"\] \.theme-toggle \.icon-sun \{ display: none; \}$/m);
+    assert.match(cssBody, /^\[data-theme="light"\] \.theme-toggle \.icon-moon \{ display: block; \}$/m);
+
     const page = await fetch(`${baseUrl}/`);
     assert.equal(page.status, 200);
     const html = await page.text();
@@ -89,6 +96,14 @@ test("healthz, SSR page, JSON API and BASE_PATH prefixing", async () => {
     assert.match(html, /hx-post="\/apps\/chronos\/api\/clocks"/);
     assert.match(html, /const BASE_PATH|var BASE_PATH = "\/apps\/chronos"/);
     assert.match(html, /data-theme/);
+
+    // The toggle ships both icons and relies on the .theme-toggle hook for the
+    // CSS swap; dropping either the class or an icon breaks the button.
+    assert.match(html, /class="theme-toggle\b/, "toggle button carries the CSS hook");
+    assert.match(html, /class="icon-sun\b/);
+    assert.match(html, /class="icon-moon\b/);
+    // Dark is the SSR default, so the static a11y state must match applyTheme().
+    assert.match(html, /data-theme-toggle aria-pressed="false" aria-label="Switch to light theme"/);
     assert.match(html, /data-zone="Asia\/Tokyo"/);
     // The Here badge fires because the server's home zone matches.
     assert.match(html, />Here</);
