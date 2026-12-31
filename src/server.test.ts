@@ -83,11 +83,13 @@ test("healthz, SSR page, JSON API and BASE_PATH prefixing", async () => {
     assert.match(cssBody, /--accent: #d97757/, "Horizon Sun tokens are served");
 
     // Theme toggle icons are swapped by CSS only (style guide §4.4). Without
-    // these rules both SVGs paint side by side inside the 36px button.
-    assert.match(cssBody, /^\.theme-toggle \.icon-sun \{ display: block; \}$/m);
-    assert.match(cssBody, /^\.theme-toggle \.icon-moon \{ display: none; \}$/m);
-    assert.match(cssBody, /^\[data-theme="light"\] \.theme-toggle \.icon-sun \{ display: none; \}$/m);
-    assert.match(cssBody, /^\[data-theme="light"\] \.theme-toggle \.icon-moon \{ display: block; \}$/m);
+    // these rules both SVGs paint side by side inside the 36px button. The
+    // `.theme-icon-*` class names are the kernel's canonical hooks
+    // (kernel/ui/static/app.css) — do not rename them per-app.
+    assert.match(cssBody, /^\.theme-toggle \.theme-icon-sun \{ display: block; \}$/m);
+    assert.match(cssBody, /^\.theme-toggle \.theme-icon-moon \{ display: none; \}$/m);
+    assert.match(cssBody, /^\[data-theme="light"\] \.theme-toggle \.theme-icon-sun \{ display: none; \}$/m);
+    assert.match(cssBody, /^\[data-theme="light"\] \.theme-toggle \.theme-icon-moon \{ display: block; \}$/m);
 
     const page = await fetch(`${baseUrl}/`);
     assert.equal(page.status, 200);
@@ -100,10 +102,22 @@ test("healthz, SSR page, JSON API and BASE_PATH prefixing", async () => {
     // The toggle ships both icons and relies on the .theme-toggle hook for the
     // CSS swap; dropping either the class or an icon breaks the button.
     assert.match(html, /class="theme-toggle\b/, "toggle button carries the CSS hook");
-    assert.match(html, /class="icon-sun\b/);
-    assert.match(html, /class="icon-moon\b/);
+    assert.match(html, /class="theme-icon theme-icon-sun\b/, "canonical sun icon hook");
+    assert.match(html, /class="theme-icon theme-icon-moon\b/, "canonical moon icon hook");
     // Dark is the SSR default, so the static a11y state must match applyTheme().
-    assert.match(html, /data-theme-toggle aria-pressed="false" aria-label="Switch to light theme"/);
+    // Polarity is the kernel's: aria-pressed reflects "dark is active".
+    assert.match(html, /data-theme-toggle aria-pressed="true" aria-label="Switch to light theme"/);
+
+    // Brand mark is the kernel's Horizon Sun lockup, not an app-local drawing:
+    // the sunrise gradient triple and the 32x32 half-sun + horizon-bar geometry.
+    assert.match(html, /id="tb-spark"/, "canonical mark gradient present");
+    assert.match(html, /stop-color="#e6b873"/);
+    assert.match(html, /stop-color="#d97757"/);
+    assert.match(html, /stop-color="#9c82c9"/);
+    assert.match(html, /d="M6\.5 19\.5a9\.5 9\.5 0 0 1 19 0Z"/, "canonical half-sun path");
+    // Wordmark is plain text colour, never a gradient-filled title.
+    assert.match(html, /<span class="text-\[15px\] font-semibold tracking-tight">Chronos<\/span>/);
+    assert.doesNotMatch(html, /gradient-text[^>]*>Chronos</, "wordmark must not use gradient-text");
     assert.match(html, /data-zone="Asia\/Tokyo"/);
     // The Here badge fires because the server's home zone matches.
     assert.match(html, />Here</);

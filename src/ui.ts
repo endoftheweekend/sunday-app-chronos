@@ -14,16 +14,36 @@ import type { SunPhaseKey } from "./solar.js";
 import { ZONE_CATALOG } from "./zones.js";
 import { escapeAttr, escapeHtml, url } from "./webutil.js";
 
-const FAVICON = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23e6b873'/%3E%3Cstop offset='.5' stop-color='%23d97757'/%3E%3Cstop offset='1' stop-color='%239c82c9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='9' fill='%230e0f12'/%3E%3Cpath d='M14 38a18 18 0 0 1 36 0z' fill='url(%23g)'/%3E%3Crect x='14' y='41' width='36' height='4' rx='2' fill='%23eef0f6' fill-opacity='.9'/%3E%3Crect x='14' y='48' width='36' height='4' rx='2' fill='%23eef0f6' fill-opacity='.45'/%3E%3C/svg%3E`;
+/**
+ * Canonical Horizon Sun mark and favicon — verbatim from kernel/ui/layout.ts
+ * (brandSpark() + FAVICON_DATA_URI, docs/kernel-ui.md §3).
+ *
+ * Do not hand-roll the shell: the 32x32 half-sun geometry, the sunrise gradient
+ * (`#e6b873` → `#d97757` → `#9c82c9`), and the two currentColor horizon bars are
+ * the contract every sub-app shares with the kernel. Element-level styling
+ * (buttons, chips, panels) is the app's own call; these two are not.
+ */
+const FAVICON = `data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%224%22%20y1%3D%226%22%20x2%3D%2228%22%20y2%3D%2224%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20stop-color%3D%22%23e6b873%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23d97757%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239c82c9%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%230e0f12%22%2F%3E%3Cpath%20d%3D%22M6.5%2019.5a9.5%209.5%200%200%201%2019%200Z%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2221.5%22%20width%3D%2224%22%20height%3D%222.6%22%20rx%3D%221.3%22%20fill%3D%22%23e5e7eb%22%2F%3E%3C%2Fsvg%3E`;
 
-const BRAND_SPARK = `<svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" aria-hidden="true">
-  <defs><linearGradient id="brandSun" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#e6b873"/><stop offset="0.5" stop-color="#d97757"/><stop offset="1" stop-color="#9c82c9"/>
-  </linearGradient></defs>
-  <path d="M4 14a8 8 0 0 1 16 0z" fill="url(#brandSun)"/>
-  <rect x="4" y="15.4" width="16" height="2" rx="1" fill="currentColor" fill-opacity="0.9"/>
-  <rect x="4" y="18.8" width="16" height="2" rx="1" fill="currentColor" fill-opacity="0.45"/>
+const BRAND_SPARK = `<svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0">
+  <defs>
+    <linearGradient id="tb-spark" x1="4" y1="6" x2="28" y2="24" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e6b873"/><stop offset="0.55" stop-color="#d97757"/><stop offset="1" stop-color="#9c82c9"/>
+    </linearGradient>
+  </defs>
+  <path d="M6.5 19.5a9.5 9.5 0 0 1 19 0Z" fill="url(#tb-spark)"/>
+  <rect x="4" y="21.5" width="24" height="2.4" rx="1.2" fill="currentColor" fill-opacity="0.9"/>
+  <rect x="8.5" y="25.8" width="15" height="2" rx="1" fill="currentColor" fill-opacity="0.45"/>
 </svg>`;
+
+/**
+ * Canonical theme icons — verbatim from kernel/ui/layout.ts (THEME_ICON_SUN /
+ * THEME_ICON_MOON). The `.theme-icon` + `.theme-icon-{sun,moon}` classes are the
+ * hooks the CSS swap rules in app.css key off (style guide §4.4).
+ */
+const THEME_ICON_SUN = `<svg class="theme-icon theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+
+const THEME_ICON_MOON = `<svg class="theme-icon theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 
 const THEME_SCRIPT = `<script>
 (function () {
@@ -253,9 +273,9 @@ export function renderPage(
   <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg-translucent)] backdrop-blur-md">
     <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-3 sm:px-5">
       <a href="${escapeAttr(url("/", base))}"
-        class="flex items-center gap-2.5 rounded-xl px-1 py-1 text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
+        class="inline-flex shrink-0 items-center gap-2 rounded-lg px-1 py-1 text-[var(--text)] no-underline transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
         ${BRAND_SPARK}
-        <span class="gradient-text text-base font-semibold tracking-tight">Chronos</span>
+        <span class="text-[15px] font-semibold tracking-tight">Chronos</span>
       </a>
       <span class="hidden text-xs text-[var(--muted)] sm:inline">solar-aware world clock</span>
       <div class="ml-auto flex items-center gap-2">
@@ -263,14 +283,9 @@ export function renderPage(
           <span class="h-1.5 w-1.5 rounded-full bg-[var(--ok)]" aria-hidden="true"></span>
           <span data-utc>${escapeHtml(utcNow)}</span><span class="text-[10px]">UTC</span>
         </span>
-        <button type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme"
-          class="theme-toggle flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
-          <svg class="icon-sun h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-            <circle cx="10" cy="10" r="3.6"/><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M4.1 4.1l1.6 1.6M14.3 14.3l1.6 1.6M15.9 4.1l-1.6 1.6M5.7 14.3l-1.6 1.6"/>
-          </svg>
-          <svg class="icon-moon h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-            <path d="M16.2 12.4A7 7 0 0 1 7.6 3.8a7 7 0 1 0 8.6 8.6z"/>
-          </svg>
+        <button type="button" data-theme-toggle aria-pressed="true" aria-label="Switch to light theme"
+          class="theme-toggle inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
+          ${THEME_ICON_SUN}${THEME_ICON_MOON}
         </button>
       </div>
     </div>
@@ -335,9 +350,10 @@ ${renderCards(snaps, base)}
       document.documentElement.setAttribute("data-theme", theme);
       if (persist) { try { localStorage.setItem("theme", theme); } catch (e) {} }
       var buttons = document.querySelectorAll("[data-theme-toggle]");
+      /* Polarity matches the kernel: aria-pressed reflects "dark is active". */
       for (var i = 0; i < buttons.length; i++) {
-        buttons[i].setAttribute("aria-pressed", theme === "light" ? "true" : "false");
-        buttons[i].setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
+        buttons[i].setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        buttons[i].setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
       }
       try {
         window.dispatchEvent(new CustomEvent("sunday:theme-changed", { detail: { theme: theme } }));
